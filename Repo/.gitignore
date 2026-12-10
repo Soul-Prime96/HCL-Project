@@ -1,0 +1,10 @@
+# Raw data and large generated CSVs
+data/raw/
+data/clean/flights_clean.csv
+data/clean/flights_unmapped_airports.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
