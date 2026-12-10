@@ -286,7 +286,26 @@ def main() -> None:
         "%Y-%m-%d %H:%M:%S"
     )
 
-    # 9. Airport codes check against airports.csv
+    # 9. Translate numeric DOT airport IDs to IATA codes before unmapped split
+    mapping_path = CLEAN_DIR / "airport_id_to_iata.csv"
+    id_map_df = pd.read_csv(mapping_path, dtype="string")
+    id_to_iata = dict(zip(id_map_df["AIRPORT_ID"], id_map_df["IATA_CODE"]))
+
+    orig_mapped = flights["ORIGIN_AIRPORT"].map(id_to_iata)
+    dest_mapped = flights["DESTINATION_AIRPORT"].map(id_to_iata)
+    translated_rows_mask = orig_mapped.notna() | dest_mapped.notna()
+    translated_rows_count = int(translated_rows_mask.sum())
+
+    flights["ORIGIN_AIRPORT"] = orig_mapped.fillna(flights["ORIGIN_AIRPORT"])
+    flights["DESTINATION_AIRPORT"] = dest_mapped.fillna(flights["DESTINATION_AIRPORT"])
+    log_step(
+        "airport_id_translation",
+        len(flights),
+        len(flights),
+        f"Translated numeric DOT airport IDs to IATA codes on {translated_rows_count:,} rows",
+    )
+
+    # 10. Airport codes check against airports.csv
     valid_airports = set(airports["IATA_CODE"].dropna().unique())
     origin_unmapped = ~flights["ORIGIN_AIRPORT"].isin(valid_airports)
     dest_unmapped = ~flights["DESTINATION_AIRPORT"].isin(valid_airports)
@@ -385,7 +404,7 @@ def main() -> None:
         [
             "",
             "## Issues Found & How Each Was Handled",
-            f"1. **Unmapped / Numeric Airport Codes**: `{unmapped_count:,}` rows had `ORIGIN_AIRPORT` or `DESTINATION_AIRPORT` values not present in `airports.csv` (numeric DOT IDs). Flagged with `AIRPORT_UNMAPPED=True`, saved to `data/clean/flights_unmapped_airports.csv`, and excluded from `data/clean/flights_clean.csv`.",
+            f"1. **Unmapped / Numeric Airport Codes**: Translated `{translated_rows_count:,}` rows from numeric DOT IDs to 3-letter IATA codes using `data/clean/airport_id_to_iata.csv`. The remaining `{unmapped_count:,}` rows with unmapped IDs were flagged with `AIRPORT_UNMAPPED=True`, saved to `data/clean/flights_unmapped_airports.csv`, and excluded from `data/clean/flights_clean.csv`.",
             "2. **HHMM Time Formatting & 2400 Midnight Wrap**: Converted `SCHEDULED_DEPARTURE`, `DEPARTURE_TIME`, `WHEELS_OFF`, `WHEELS_ON`, `SCHEDULED_ARRIVAL`, and `ARRIVAL_TIME` to `HH:MM` strings (mapping `2400` to `00:00`). Built `SCHEDULED_DEPARTURE_TS` and `SCHEDULED_ARRIVAL_TS`, rolling `2400` and overnight arrivals (`SCHEDULED_ARRIVAL_TS < SCHEDULED_DEPARTURE_TS`) to the next calendar day.",
             f"3. **Arrival Delay vs Clock Time Check**: On completed flights, `{arrival_delay_mismatch_count:,}` rows had `|ARRIVAL_DELAY - (ARRIVAL_TIME - SCHEDULED_ARRIVAL)| > 2` minutes (after midnight wrap). Original `ARRIVAL_DELAY` values were preserved as given.",
             f"4. **Negative & Extreme Delays**: Early departures/arrivals (negative delays) and extreme values were **preserved without clipping or winsorizing**. Clean sample ranges: `DEPARTURE_DELAY` `[{dep_min}, {dep_max}]`, `ARRIVAL_DELAY` `[{arr_min}, {arr_max}]`.",
@@ -411,6 +430,60 @@ def main() -> None:
             "- `ARRIVAL_DELAY` is not meaningful for diverted flights (`IS_DIVERTED=True`) and is excluded from `IS_ON_TIME` and completed-flight KPIs.",
         ]
     )
+
+    # 16. Per-month summary for report
+    month_summary = (
+        flights_clean.groupby("MONTH", as_index=False)
+        .agg(
+            rows=("IS_CANCELLED", "size"),
+            cancelled=("IS_CANCELLED", "sum"),
+        )
+        .sort_values("MONTH")
+    )
+    month_summary["cancel_rate_pct"] = (
+        month_summary["cancelled"] / month_summary["rows"] * 100.0
+    )
+
+    # Unmapped leftovers with names from L_AIRPORT_ID.csv
+    l_id_df = pd.read_csv(
+        RAW_DIR / "L_AIRPORT_ID.csv",
+        dtype={"Code": "string", "Description": "string"},
+    )
+    id_to_desc = dict(zip(l_id_df["Code"], l_id_df["Description"]))
+    unmapped_codes = pd.concat(
+        [unmapped_df["ORIGIN_AIRPORT"], unmapped_df["DESTINATION_AIRPORT"]],
+        ignore_index=True,
+    )
+    unmapped_id_counts = unmapped_codes[
+        ~unmapped_codes.isin(valid_airports)
+    ].value_counts()
+
+    report_lines.extend(
+        [
+            "",
+            "## Per-Month Row Counts & Cancellation Rates (Clean)",
+            "| Month | Rows | Share (%) | Cancelled | Cancellation Rate (%) |",
+            "|---:|---:|---:|---:|---:|",
+        ]
+    )
+    total_clean = len(flights_clean)
+    for _, mrow in month_summary.iterrows():
+        share = mrow["rows"] / total_clean * 100.0
+        report_lines.append(
+            f"| {int(mrow['MONTH'])} | {int(mrow['rows']):,} | {share:.2f}% | {int(mrow['cancelled']):,} | {mrow['cancel_rate_pct']:.2f}% |"
+        )
+
+    report_lines.extend(
+        [
+            "",
+            "## Leftover Unmapped Airport IDs",
+            "| Airport ID | Appearances | Description (from L_AIRPORT_ID.csv) |",
+            "|---|---:|---|",
+        ]
+    )
+    for uid, cnt in unmapped_id_counts.items():
+        desc = id_to_desc.get(uid, "<not found>")
+        report_lines.append(f"| {uid} | {int(cnt):,} | {desc} |")
 
     (DOCS_DIR / "data_quality_report.md").write_text("\n".join(report_lines), encoding="utf-8")
     print("Cleaning complete. Outputs written to data/clean/ and docs/.")

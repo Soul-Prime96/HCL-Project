@@ -3,4 +3,5 @@ step,rows_before,rows_after,reason
 02_stratified_sample,5819079,872863,"Stratified sample by MONTH (frac=0.15, random_state=42)"
 03_drop_duplicates,872863,872863,No exact duplicate rows found
 04_impossible_values,872863,872863,"No negative DISTANCE, invalid MONTH, or invalid calendar dates found"
-05_split_unmapped_airports,872863,799938,"Moved 72,925 rows with unmapped/numeric airport codes to flights_unmapped_airports.csv"
+airport_id_translation,872863,872863,"Translated numeric DOT airport IDs to IATA codes on 72,925 rows"
+05_split_unmapped_airports,872863,872384,Moved 479 rows with unmapped/numeric airport codes to flights_unmapped_airports.csv
