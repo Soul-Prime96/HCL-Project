@@ -1,3 +1,6 @@
+# Environment variables (never commit real credentials)
+.env
+
 # Raw data and large generated CSVs
 data/raw/
 data/clean/flights_clean.csv
