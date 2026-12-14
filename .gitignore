@@ -15,3 +15,6 @@ venv/
 
 #output
 outputs/powerbi/
+
+#Folder
+/Repo
