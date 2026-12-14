@@ -4,7 +4,6 @@
 # Raw data and large generated CSVs
 data/raw/
 data/clean/
-data/clean(zipped).zip
 data/raw(zipped).zip
 
 # Python
