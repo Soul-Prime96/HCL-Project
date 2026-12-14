@@ -117,7 +117,7 @@ The raw files are too large for GitHub and are not committed. To rerun the whole
    ```
 3. **Configure credentials.** Copy `.env.example` to `.env` and fill in `ORA_USER`, `ORA_PASSWORD` and `ORA_DSN` (for example `localhost:1521/FREEPDB1`). `.env` is git-ignored and must never be committed.
 4. **Get the cleaned data.** Choose one:
-   - **Shortcut (no raw data needed):** unzip `data/clean.zip` into `data/` so that `data/clean/flights_clean.csv` exists.
+   - **Shortcut (no raw data needed):** unzip `data/clean(zipped).zip` into `data/` so that `data/clean/flights_clean.csv` exists.
    - **Full pipeline (needs the five raw files in `data/raw/`):**
      ```
      python python/00_inspect.py              # schema and sanity check of the raw data
