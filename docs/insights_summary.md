@@ -1,6 +1,6 @@
 # Insights Summary: Airline Delay and Cancellation Analysis
 
-Prepared by: [ **Romit Gupta** ], [ **2500321530160** ] | Project 17.
+Prepared by: **Romit Gupta**, **2500321530160** | Project 17.
 
 **Data:** a 15% stratified sample (by month) of 2015 US domestic flights: 872,384 scheduled flights, all 12 months. All counts below are sample counts, not real-world totals. Figures come from the Oracle views `VW_KPI_OVERALL`, `VW_KPI_BY_AIRLINE`, `VW_KPI_BY_MONTH`, `VW_DELAY_CAUSES_OVERALL`, `VW_TOP5_WORST_ROUTES`, `VW_TOP5_ROUTES_BY_CANCELLATION` and a cancellation-reason query on `FACT_FLIGHTS`. Definitions are in the KPI specification.
 

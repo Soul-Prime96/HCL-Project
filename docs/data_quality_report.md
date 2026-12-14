@@ -20,7 +20,7 @@
 2. **HHMM Time Formatting & 2400 Midnight Wrap**: Converted `SCHEDULED_DEPARTURE`, `DEPARTURE_TIME`, `WHEELS_OFF`, `WHEELS_ON`, `SCHEDULED_ARRIVAL`, and `ARRIVAL_TIME` to `HH:MM` strings (mapping `2400` to `00:00`). Built `SCHEDULED_DEPARTURE_TS` and `SCHEDULED_ARRIVAL_TS`, rolling `2400` and overnight arrivals (`SCHEDULED_ARRIVAL_TS < SCHEDULED_DEPARTURE_TS`) to the next calendar day.
 3. **Arrival Delay vs Clock Time Check**: On completed flights, `146` rows had `|ARRIVAL_DELAY - (ARRIVAL_TIME - SCHEDULED_ARRIVAL)| > 2` minutes (after midnight wrap). Original `ARRIVAL_DELAY` values were preserved as given.
 4. **Negative & Extreme Delays**: Early departures/arrivals (negative delays) and extreme values were **preserved without clipping or winsorizing**. Clean sample ranges: `DEPARTURE_DELAY` `[-82.0, 1649.0]`, `ARRIVAL_DELAY` `[-81.0, 1636.0]`.
-5. **Cancelled & Diverted Flights**: Retained in `flights_clean.csv`. Delay and time fields for cancelled flights remain null (never converted to 0). `CANCELLATION_REASON` mapped to `CANCELLATION_REASON_DESC`.
+5. **Cancelled & Diverted Flights**: Cancelled and diverted flights are retained. ARRIVAL_DELAY is null for all cancelled flights and no missing values are filled with 0. 569 cancelled flights have a departure delay in the source data; it is kept but excluded from delay averages. remain null (never converted to 0). `CANCELLATION_REASON` mapped to `CANCELLATION_REASON_DESC`.
 6. **Delay Cause Columns**: Left null where null (not filled with 0). Note: US DOT only populates these five columns for significantly delayed flights (typically >= 15 minutes).
 
 ## Null Counts (Before vs After Cleaning)

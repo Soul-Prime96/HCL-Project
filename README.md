@@ -89,7 +89,7 @@ requirements.txt
 .env.example            template for Oracle credentials
 python/                 cleaning, validation, load, verification and export scripts
 sql/                    DDL, indexes, KPI views and example queries
-data/clean.zip          cleaned CSVs (unzip to skip the cleaning steps)
+data/clean(zipped).zip          cleaned CSVs (unzip to skip the cleaning steps)
 outputs/kpi/            CSV export of every KPI view
 docs/                   reports, schema notes, KPI results, insights, VERIFICATION.md
 docs/Images/            screenshots used as verification evidence
