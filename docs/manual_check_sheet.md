@@ -47,4 +47,4 @@ Use this sheet to manually verify the Oracle KPI views against `data/clean/fligh
 
 ## Result
 
-All 21 values match: counts exactly, averages and percentages to at least two decimals. Excel results are taken from the manual check sheet (screenshot in `docs/images/excel_check.png`).
+All 21 values match: counts exactly, averages and percentages to at least two decimals. Excel results are taken from the manual check sheet (screenshot in `docs/Images/Excel.png`).
