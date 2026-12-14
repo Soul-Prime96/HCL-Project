@@ -1,0 +1,18 @@
+# Environment variables (never commit real credentials)
+.env
+
+# Raw data and large generated CSVs
+data/raw/
+data/clean/
+data/clean(zipped).zip
+data/raw(zipped).zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+
+#output
+outputs
